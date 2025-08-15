@@ -311,8 +311,13 @@ export default function FloatingChatbot() {
                       value={inputMessage}
                       onChange={(e) => setInputMessage(e.target.value)}
                       placeholder="Ask me about Shahan's experience, projects, technical skills..."
-                      className="bg-background/60 border-border focus:border-primary backdrop-blur-sm h-12 pr-12 text-foreground placeholder:text-muted-foreground/80 font-medium text-sm"
+                      className="bg-background/60 border-border focus:border-primary backdrop-blur-sm h-12 pr-12 text-foreground placeholder:text-black dark:placeholder:text-white font-medium text-sm"
                       disabled={chatMutation.isPending || streamingMessageId !== null}
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck="false"
+                      data-form-type="other"
                       data-testid="chatbot-input"
                     />
                   </div>
