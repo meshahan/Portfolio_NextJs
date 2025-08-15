@@ -14,6 +14,7 @@ import { Mail, Phone, MapPin, Send, MessageCircle, Zap, Globe } from "lucide-rea
 import { personalInfo } from "@/lib/data";
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
+import FloatingChatbot from "@/components/floating-chatbot";
 import type { InsertContact } from "@shared/schema";
 
 export default function Contact() {
@@ -396,6 +397,7 @@ export default function Contact() {
       </motion.section>
       
       <Footer />
+      <FloatingChatbot />
     </div>
   );
 }

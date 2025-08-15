@@ -5,6 +5,7 @@ import { skills } from "@/lib/data";
 import { Cog, Award, Code, Zap, Cpu, Database } from "lucide-react";
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
+import FloatingChatbot from "@/components/floating-chatbot";
 
 export default function Skills() {
   const ref = useRef(null);
@@ -296,6 +297,7 @@ export default function Skills() {
       </motion.section>
       
       <Footer />
+      <FloatingChatbot />
     </div>
   );
 }

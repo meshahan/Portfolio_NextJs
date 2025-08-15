@@ -4,6 +4,7 @@ import { ArrowRight, User, Briefcase, Code, FolderOpen, Mail } from "lucide-reac
 import Navigation from "@/components/navigation";
 import HeroSection from "@/components/hero-section";
 import Footer from "@/components/footer";
+import FloatingChatbot from "@/components/floating-chatbot";
 import { Button } from "@/components/ui/button";
 import { personalInfo } from "@/lib/data";
 
@@ -190,6 +191,7 @@ export default function Home() {
       </section>
       
       <Footer />
+      <FloatingChatbot />
     </div>
   );
 }

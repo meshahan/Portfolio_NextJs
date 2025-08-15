@@ -3,6 +3,7 @@ import { useInView } from "framer-motion";
 import { useRef } from "react";
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
+import FloatingChatbot from "@/components/floating-chatbot";
 
 export default function About() {
   const ref = useRef(null);
@@ -172,6 +173,7 @@ export default function About() {
       </motion.section>
       
       <Footer />
+      <FloatingChatbot />
     </div>
   );
 }

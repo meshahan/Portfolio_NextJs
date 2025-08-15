@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { experience } from "@/lib/data";
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
+import FloatingChatbot from "@/components/floating-chatbot";
 import { Calendar, MapPin, Building, Users } from "lucide-react";
 
 export default function Experience() {
@@ -185,6 +186,7 @@ export default function Experience() {
       </motion.section>
       
       <Footer />
+      <FloatingChatbot />
     </div>
   );
 }

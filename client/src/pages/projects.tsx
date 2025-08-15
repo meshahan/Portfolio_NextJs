@@ -5,6 +5,7 @@ import { majorProjects } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
+import FloatingChatbot from "@/components/floating-chatbot";
 import { ExternalLink, Zap } from "lucide-react";
 
 export default function Projects() {
@@ -212,6 +213,7 @@ export default function Projects() {
       </motion.section>
       
       <Footer />
+      <FloatingChatbot />
     </div>
   );
 }
