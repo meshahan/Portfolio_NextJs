@@ -15,6 +15,7 @@ interface ChatMessage {
   message: string;
   isBot: boolean;
   timestamp: Date;
+  isStreaming?: boolean;
 }
 
 export default function Chatbot() {
@@ -31,6 +32,7 @@ export default function Chatbot() {
   ]);
   const [inputMessage, setInputMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const chatMutation = useMutation({
@@ -40,13 +42,42 @@ export default function Chatbot() {
     },
     onSuccess: (data: any) => {
       setIsTyping(false);
+      const messageId = Date.now().toString();
+      const fullMessage = data.response || "No response received";
+      
+      // Add empty message first
       const botMessage: ChatMessage = {
-        id: Date.now().toString(),
-        message: data.response || "No response received",
+        id: messageId,
+        message: "",
         isBot: true,
         timestamp: new Date(),
+        isStreaming: true,
       };
       setMessages(prev => [...prev, botMessage]);
+      setStreamingMessageId(messageId);
+      
+      // Stream the message character by character
+      let currentIndex = 0;
+      const streamInterval = setInterval(() => {
+        if (currentIndex < fullMessage.length) {
+          const currentMessage = fullMessage.substring(0, currentIndex + 1);
+          setMessages(prev => prev.map(msg => 
+            msg.id === messageId 
+              ? { ...msg, message: currentMessage }
+              : msg
+          ));
+          currentIndex++;
+        } else {
+          // Streaming complete
+          setMessages(prev => prev.map(msg => 
+            msg.id === messageId 
+              ? { ...msg, isStreaming: false }
+              : msg
+          ));
+          setStreamingMessageId(null);
+          clearInterval(streamInterval);
+        }
+      }, 30); // Adjust speed here (lower = faster)
     },
     onError: (error: any) => {
       setIsTyping(false);
@@ -207,8 +238,8 @@ export default function Chatbot() {
             initial={{ opacity: 0, y: 100 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.6 }}
-            className="bg-gradient-to-br from-card via-card/90 to-muted/20 rounded-3xl border border-border backdrop-blur-sm overflow-hidden shadow-2xl"
-            style={{ height: "calc(100vh - 300px)", minHeight: "600px" }}
+            className="bg-gradient-to-br from-card via-card/90 to-muted/20 rounded-2xl border border-border backdrop-blur-sm overflow-hidden shadow-xl"
+            style={{ height: "70vh", minHeight: "500px", maxHeight: "700px" }}
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-primary/20 via-secondary/20 to-primary/20 p-6 border-b border-border/50">
@@ -240,7 +271,7 @@ export default function Chatbot() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 p-6 overflow-y-auto space-y-6" style={{ height: "calc(100% - 180px)" }}>
+            <div className="flex-1 p-4 overflow-y-auto space-y-4" style={{ height: "calc(100% - 140px)" }}>
               <AnimatePresence>
                 {messages.map((msg, index) => (
                   <motion.div
@@ -315,7 +346,16 @@ export default function Chatbot() {
                           </div>
                         )}
                         
-                        <p className="text-foreground leading-relaxed relative z-10">{msg.message}</p>
+                        <p className="text-foreground leading-relaxed relative z-10">
+                          {msg.message}
+                          {msg.isStreaming && (
+                            <motion.span
+                              animate={{ opacity: [1, 0, 1] }}
+                              transition={{ duration: 0.8, repeat: Infinity }}
+                              className="inline-block w-2 h-5 bg-primary ml-1 rounded-sm"
+                            />
+                          )}
+                        </p>
                         <div className={`text-xs mt-2 ${msg.isBot ? "text-muted-foreground" : "text-primary/70"} relative z-10`}>
                           {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
@@ -371,15 +411,15 @@ export default function Chatbot() {
             </div>
 
             {/* Input */}
-            <div className="p-6 border-t border-border/50 bg-gradient-to-r from-background/80 via-background/90 to-background/80 backdrop-blur-sm">
-              <form onSubmit={handleSendMessage} className="flex gap-4">
+            <div className="p-4 border-t border-border/50 bg-gradient-to-r from-background/80 via-background/90 to-background/80 backdrop-blur-sm">
+              <form onSubmit={handleSendMessage} className="flex gap-3">
                 <div className="flex-1 relative">
                   <Input
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
-                    placeholder="Ask about Shahan's experience, projects, skills..."
-                    className="bg-background/50 border-border focus:border-primary backdrop-blur-sm h-12 pr-12"
-                    disabled={chatMutation.isPending}
+                    placeholder="Ask me about Shahan's experience, projects, technical skills, or career achievements..."
+                    className="bg-background/60 border-border focus:border-primary backdrop-blur-sm h-11 pr-12 text-foreground placeholder:text-muted-foreground/70 font-medium"
+                    disabled={chatMutation.isPending || streamingMessageId !== null}
                     data-testid="chatbot-input"
                   />
                   <motion.div
@@ -397,8 +437,8 @@ export default function Chatbot() {
                   <Button
                     type="submit"
                     size="lg"
-                    disabled={!inputMessage.trim() || chatMutation.isPending}
-                    className="bg-gradient-to-r from-primary via-secondary to-primary text-white font-semibold hover:opacity-90 h-12 px-6 relative overflow-hidden group"
+                    disabled={!inputMessage.trim() || chatMutation.isPending || streamingMessageId !== null}
+                    className="bg-gradient-to-r from-primary via-secondary to-primary text-white font-semibold hover:opacity-90 h-11 px-5 relative overflow-hidden group"
                     data-testid="chatbot-send"
                   >
                     <motion.div

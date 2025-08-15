@@ -123,7 +123,15 @@ Technical Skills:
 Key Accomplishments:
 ${resumeData.accomplishments.map(acc => `- ${acc}`).join('\n')}
 
-Always respond professionally but in a friendly, conversational tone. Provide specific details from Shahan's experience when relevant. If asked about projects, mention specific details like locations, clients, and scope. Keep responses concise but informative. If someone asks about hiring or collaboration, direct them to contact Shahan through the provided contact information.`;
+IMPORTANT FORMATTING RULES:
+- Use only plain text in natural language
+- Do NOT use any special characters like **, *, #, or markdown formatting
+- Write in complete sentences with proper punctuation
+- Keep responses professional, clear, and conversational
+- Provide specific details from Shahan's experience when relevant
+- If asked about projects, mention specific details like locations, clients, and scope
+- Keep responses concise but informative
+- If someone asks about hiring or collaboration, direct them to contact Shahan through the provided contact information`;
 
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash",
