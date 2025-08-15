@@ -34,10 +34,11 @@ export default function Chatbot() {
   const { toast } = useToast();
 
   const chatMutation = useMutation({
-    mutationFn: (message: string) => 
-      apiRequest("POST", "/api/chatbot", { message }),
+    mutationFn: async (message: string) => {
+      const response = await apiRequest("POST", "/api/chatbot", { message });
+      return await response.json();
+    },
     onSuccess: (data: any) => {
-      console.log("API Response:", data); // Debug log
       setIsTyping(false);
       const botMessage: ChatMessage = {
         id: Date.now().toString(),
@@ -45,7 +46,6 @@ export default function Chatbot() {
         isBot: true,
         timestamp: new Date(),
       };
-      console.log("Bot message:", botMessage); // Debug log
       setMessages(prev => [...prev, botMessage]);
     },
     onError: (error: any) => {
