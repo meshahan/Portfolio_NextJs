@@ -37,13 +37,15 @@ export default function Chatbot() {
     mutationFn: (message: string) => 
       apiRequest("POST", "/api/chatbot", { message }),
     onSuccess: (data: any) => {
+      console.log("API Response:", data); // Debug log
       setIsTyping(false);
       const botMessage: ChatMessage = {
         id: Date.now().toString(),
-        message: data.response,
+        message: data.response || "No response received",
         isBot: true,
         timestamp: new Date(),
       };
+      console.log("Bot message:", botMessage); // Debug log
       setMessages(prev => [...prev, botMessage]);
     },
     onError: (error: any) => {
