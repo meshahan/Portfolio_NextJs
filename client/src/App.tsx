@@ -10,6 +10,7 @@ import Experience from "@/pages/experience";
 import Projects from "@/pages/projects";
 import Skills from "@/pages/skills";
 import Contact from "@/pages/contact";
+import Chatbot from "@/pages/chatbot";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/projects" component={Projects} />
       <Route path="/skills" component={Skills} />
       <Route path="/contact" component={Contact} />
+      <Route path="/chatbot" component={Chatbot} />
       <Route component={NotFound} />
     </Switch>
   );

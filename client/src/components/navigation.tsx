@@ -25,6 +25,7 @@ export default function Navigation() {
     { href: "/experience", label: "Experience" },
     { href: "/projects", label: "Projects" },
     { href: "/skills", label: "Skills" },
+    { href: "/chatbot", label: "AI Assistant", special: true },
     { href: "/contact", label: "Contact" },
   ];
 
@@ -64,6 +65,8 @@ export default function Navigation() {
                   className={`font-medium transition-colors cursor-pointer ${
                     location === item.href
                       ? "text-primary font-semibold"
+                      : item.special
+                      ? "gradient-text hover:scale-105 transition-transform"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                   data-testid={`nav-link-${item.label.toLowerCase()}`}
@@ -128,6 +131,8 @@ export default function Navigation() {
                       className={`block w-full text-left py-2 px-4 rounded-lg transition-colors cursor-pointer ${
                         location === item.href
                           ? "text-primary bg-primary/10 font-semibold"
+                          : item.special
+                          ? "gradient-text bg-gradient-to-r from-primary/10 to-secondary/10 border border-primary/20"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                       }`}
                       data-testid={`mobile-nav-link-${item.label.toLowerCase()}`}
