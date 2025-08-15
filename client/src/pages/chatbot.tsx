@@ -109,6 +109,13 @@ export default function Chatbot() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
+  
+  useEffect(() => {
+    // Force scroll during streaming
+    if (streamingMessageId) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, streamingMessageId]);
 
   const FloatingParticles = () => (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -238,8 +245,12 @@ export default function Chatbot() {
             initial={{ opacity: 0, y: 100 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.6 }}
-            className="bg-gradient-to-br from-card via-card/90 to-muted/20 rounded-2xl border border-border backdrop-blur-sm overflow-hidden shadow-xl"
-            style={{ height: "70vh", minHeight: "500px", maxHeight: "700px" }}
+            className="bg-gradient-to-br from-card via-card/90 to-muted/20 rounded-2xl border border-border backdrop-blur-sm overflow-hidden shadow-xl mx-auto"
+            style={{ 
+              width: "min(400px, 90vw)", 
+              height: "min(600px, 85vh)", 
+              minHeight: "500px" 
+            }}
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-primary/20 via-secondary/20 to-primary/20 p-6 border-b border-border/50">
@@ -271,7 +282,7 @@ export default function Chatbot() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-4" style={{ height: "calc(100% - 140px)" }}>
+            <div className="flex-1 p-4 overflow-y-auto space-y-4 scroll-smooth" style={{ height: "calc(100% - 140px)", fontSize: "15px" }}>
               <AnimatePresence>
                 {messages.map((msg, index) => (
                   <motion.div
@@ -283,20 +294,20 @@ export default function Chatbot() {
                     className={`flex ${msg.isBot ? "justify-start" : "justify-end"} relative`}
                     data-testid={`message-${msg.isBot ? 'bot' : 'user'}-${index}`}
                   >
-                    <div className={`flex items-start gap-3 max-w-[80%] ${msg.isBot ? "flex-row" : "flex-row-reverse"}`}>
+                    <div className={`flex items-start gap-2 max-w-[85%] ${msg.isBot ? "flex-row" : "flex-row-reverse"}`}>
                       <motion.div
                         whileHover={{ scale: 1.1, rotate: 360 }}
                         transition={{ duration: 0.3 }}
-                        className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
                           msg.isBot 
                             ? "bg-gradient-to-r from-primary to-secondary" 
                             : "bg-gradient-to-r from-secondary to-primary"
                         } relative overflow-hidden`}
                       >
                         {msg.isBot ? (
-                          <Bot className="w-5 h-5 text-white z-10" />
+                          <Bot className="w-4 h-4 text-white z-10" />
                         ) : (
-                          <User className="w-5 h-5 text-white z-10" />
+                          <User className="w-4 h-4 text-white z-10" />
                         )}
                         
                         {/* Animated shine effect */}
@@ -314,7 +325,7 @@ export default function Chatbot() {
                       
                       <motion.div
                         whileHover={{ scale: 1.02, y: -2 }}
-                        className={`p-4 rounded-2xl relative overflow-hidden ${
+                        className={`p-3 rounded-xl relative overflow-hidden ${
                           msg.isBot
                             ? "bg-gradient-to-br from-muted/50 via-muted/30 to-accent/20 border border-border/50"
                             : "bg-gradient-to-br from-primary/20 via-secondary/20 to-primary/20 border border-primary/30"
@@ -346,17 +357,17 @@ export default function Chatbot() {
                           </div>
                         )}
                         
-                        <p className="text-foreground leading-relaxed relative z-10">
+                        <p className="text-foreground leading-relaxed relative z-10 text-sm md:text-base">
                           {msg.message}
                           {msg.isStreaming && (
                             <motion.span
                               animate={{ opacity: [1, 0, 1] }}
                               transition={{ duration: 0.8, repeat: Infinity }}
-                              className="inline-block w-2 h-5 bg-primary ml-1 rounded-sm"
+                              className="inline-block w-1.5 h-4 bg-primary ml-1 rounded-sm"
                             />
                           )}
                         </p>
-                        <div className={`text-xs mt-2 ${msg.isBot ? "text-muted-foreground" : "text-primary/70"} relative z-10`}>
+                        <div className={`text-xs mt-1 ${msg.isBot ? "text-muted-foreground" : "text-primary/70"} relative z-10`}>
                           {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </motion.div>
@@ -378,26 +389,26 @@ export default function Chatbot() {
                       <motion.div
                         animate={{ rotate: 360 }}
                         transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                        className="w-10 h-10 bg-gradient-to-r from-primary to-secondary rounded-2xl flex items-center justify-center"
+                        className="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-xl flex items-center justify-center"
                       >
-                        <Cpu className="w-5 h-5 text-white" />
+                        <Cpu className="w-4 h-4 text-white" />
                       </motion.div>
-                      <div className="bg-gradient-to-br from-muted/50 via-muted/30 to-accent/20 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
+                      <div className="bg-gradient-to-br from-muted/50 via-muted/30 to-accent/20 p-3 rounded-xl border border-border/50 backdrop-blur-sm">
                         <div className="flex items-center gap-2">
                           <motion.div
                             animate={{ scale: [1, 1.3, 1] }}
                             transition={{ duration: 0.8, repeat: Infinity, delay: 0 }}
-                            className="w-2 h-2 bg-primary rounded-full"
+                            className="w-1.5 h-1.5 bg-primary rounded-full"
                           />
                           <motion.div
                             animate={{ scale: [1, 1.3, 1] }}
                             transition={{ duration: 0.8, repeat: Infinity, delay: 0.2 }}
-                            className="w-2 h-2 bg-primary rounded-full"
+                            className="w-1.5 h-1.5 bg-primary rounded-full"
                           />
                           <motion.div
                             animate={{ scale: [1, 1.3, 1] }}
                             transition={{ duration: 0.8, repeat: Infinity, delay: 0.4 }}
-                            className="w-2 h-2 bg-primary rounded-full"
+                            className="w-1.5 h-1.5 bg-primary rounded-full"
                           />
                           <span className="text-sm text-muted-foreground ml-2">Thinking...</span>
                         </div>
@@ -418,7 +429,7 @@ export default function Chatbot() {
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
                     placeholder="Ask me about Shahan's experience, projects, technical skills, or career achievements..."
-                    className="bg-background/60 border-border focus:border-primary backdrop-blur-sm h-11 pr-12 text-foreground placeholder:text-muted-foreground/70 font-medium"
+                    className="bg-background/60 border-border focus:border-primary backdrop-blur-sm h-12 pr-12 text-foreground placeholder:text-muted-foreground/80 font-medium text-sm md:text-base"
                     disabled={chatMutation.isPending || streamingMessageId !== null}
                     data-testid="chatbot-input"
                   />
