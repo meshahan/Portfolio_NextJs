@@ -3,17 +3,15 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertContactSchema } from "@shared/schema";
 import { z } from "zod";
-import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenAI } from '@google/genai';
 
-/*
-The newest Anthropic model is "claude-sonnet-4-20250514", not "claude-3-7-sonnet-20250219", "claude-3-5-sonnet-20241022" nor "claude-3-sonnet-20240229". 
-If the user doesn't specify a model, always prefer using "claude-sonnet-4-20250514" as it is the latest model.
-*/
-const DEFAULT_MODEL_STR = "claude-sonnet-4-20250514";
+// DON'T DELETE THIS COMMENT
+// Follow these instructions when using this blueprint:
+// - Note that the newest Gemini model series is "gemini-2.5-flash" or gemini-2.5-pro"
+//   - do not change this unless explicitly requested by the user
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
+// This API key is from Gemini Developer API Key, not vertex AI API Key
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 // Resume data for chatbot context
 const resumeData = {
@@ -127,21 +125,15 @@ ${resumeData.accomplishments.map(acc => `- ${acc}`).join('\n')}
 
 Always respond professionally but in a friendly, conversational tone. Provide specific details from Shahan's experience when relevant. If asked about projects, mention specific details like locations, clients, and scope. Keep responses concise but informative. If someone asks about hiring or collaboration, direct them to contact Shahan through the provided contact information.`;
 
-      const response = await anthropic.messages.create({
-        model: DEFAULT_MODEL_STR,
-        max_tokens: 1000,
-        system: systemPrompt,
-        messages: [
-          {
-            role: 'user',
-            content: message
-          }
-        ],
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        config: {
+          systemInstruction: systemPrompt,
+        },
+        contents: message,
       });
 
-      const botResponse = response.content[0]?.type === 'text' 
-        ? response.content[0].text 
-        : "I'm sorry, I couldn't process your request. Please try again.";
+      const botResponse = response.text || "I'm sorry, I couldn't process your request. Please try again.";
 
       res.json({
         success: true,
